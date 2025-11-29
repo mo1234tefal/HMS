@@ -1,0 +1,39 @@
+version: '3.8'
+
+services:
+  # ----------------- 1. MySQL Database Service -----------------
+  mysql-db:
+    image: mysql:8.0
+    container_name: hms-mysql-container
+    environment:
+      # These must match the credentials in your Spring Boot application.properties
+      MYSQL_ROOT_PASSWORD: root_password
+      MYSQL_DATABASE: hms_db
+      MYSQL_USER: docker_user
+      MYSQL_PASSWORD: docker_password
+    ports:
+      - "3306:3306" # Expose MySQL port on host (optional, but useful for connecting with a client tool)
+    volumes:
+      # Persist the data on the host machine to avoid losing it when the container stops
+      - mysql-data:/var/lib/mysql
+
+  # ----------------- 2. Spring Boot Backend Service -----------------
+  backend:
+    build:
+      context: . # Build the image using the Dockerfile in the current directory
+      dockerfile: Dockerfile
+    container_name: hms-backend-container
+    ports:
+      - "8080:8080" # Maps the host port 8080 to the container port 8080
+    environment:
+      # Optional: Explicitly pass configuration variables (recommended)
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql-db:3306/hms_db?allowPublicKeyRetrieval=true&useSSL=false
+      SPRING_DATASOURCE_USERNAME: docker_user
+      SPRING_DATASOURCE_PASSWORD: docker_password
+    depends_on:
+      - mysql-db # Ensures the database container starts before the backend attempts to connect
+    restart: always
+
+# Define the volume for persistent MySQL data
+volumes:
+  mysql-data:

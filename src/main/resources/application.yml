@@ -1,0 +1,14 @@
+spring:
+  datasource:
+    username: docker_user
+    password: docker_password
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    url: jdbc:mysql://mysql-db:3306/hms_db?allowPublicKeyRetrieval=true&useSSL=false
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: true
+  application:
+    secret_key: 5b6a333d5a2f778cc059787649e593a04e1c90b5415e43a4b0be094347e8d46b
+server:
+  port: 8081
